@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06281f">
+<title>Christmas Roulette 🎄</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#06281f}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;color:#fff8e7;text-align:center;min-height:100vh;min-height:100dvh;overflow-x:hidden;background:radial-gradient(circle at 50% 40%,#146047,#06281f 75%) fixed;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(22px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+h1{font:900 clamp(1.5rem,7vw,2.6rem)/1.1 Georgia,serif;color:#ffd76a;text-shadow:0 3px 0 #8d1020}
+p{font-size:clamp(.9rem,3.8vw,1.05rem);margin-top:6px}
+.wheelbox{position:relative;width:92vw;max-width:500px}
+@supports (width:min(1px,2px)){.wheelbox{width:min(92vw,500px,max(240px,calc(100dvh - 290px)))}}
+#wheel{display:block;width:100%;height:auto;will-change:transform;pointer-events:none}
+.pointer{position:absolute;z-index:2;top:-8px;left:50%;margin-left:-18px;border:18px solid transparent;border-top:36px solid #fff8e7;border-bottom:0;filter:drop-shadow(0 3px 2px #0008)}
+button{font:800 1rem system-ui,sans-serif;cursor:pointer;border:0;border-radius:99px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.big{font-size:1.5rem;min-height:58px;width:min(280px,80vw);color:#5a0712;background:linear-gradient(#ffe9a3,#f2b632);box-shadow:0 6px 0 #9b6a0c}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #9b6a0c}
+.big:disabled{opacity:.55;cursor:default}
+.toggles{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.toggles button{min-height:44px;padding:0 16px;background:#ffffff1f;color:#fff8e7}
+.side{display:contents}
+header{order:-1}
+.lights{position:fixed;z-index:2;top:env(safe-area-inset-top);left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #0006;pointer-events:none}
+.lights i{width:9px;height:13px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 10px currentColor;color:#ff4d5e;animation:blink 1.6s infinite}
+.lights i:nth-child(3n+2){background:#ffd76a;color:#ffd76a;animation-delay:.5s}
+.lights i:nth-child(3n){background:#6fd6ff;color:#6fd6ff;animation-delay:1s}
+@keyframes blink{50%{opacity:.35}}
+.flake{position:fixed;top:-20px;opacity:.6;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(30px,110vh,0) rotate(360deg)}}
+#win{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:5;background:#02130ee0;display:none;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#win.show{display:flex}
+.card{margin:auto;width:100%;max-width:400px;padding:24px 18px;border-radius:24px;background:linear-gradient(#b3182c,#70091a);border:4px solid #ffd76a;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.card h2{font:700 1.3rem Georgia,serif}
+#prize{font:900 clamp(2.2rem,12vw,4rem)/1.15 Georgia,serif;color:#ffe083;margin:14px 0 22px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+#confetti{position:fixed;top:0;left:0;width:100%;height:100%;z-index:6;pointer-events:none}
+@media (orientation:landscape) and (max-height:600px){
+main{flex-direction:row;gap:28px}
+.side{display:flex;flex-direction:column;align-items:center;max-width:44vw}
+.wheelbox{width:45vw}
+@supports (width:min(1px,2px)){.wheelbox{width:min(50vw,calc(100dvh - 48px))}}
+header{margin-bottom:14px}
+}
+@media (prefers-reduced-motion:reduce){.flake{display:none}.lights i,.card{animation:none}}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"></div>
+<main>
+  <div class="wheelbox">
+    <div class="pointer"></div>
+    <svg id="wheel" viewBox="-210 -210 420 420" role="img" aria-label="Prize wheel: ₱20, ₱50, ₱100, ₱200, ₱500 and Love ka ni Ninong"></svg>
+  </div>
+  <div class="side">
+    <header>
+      <h1>CHRISTMAS ROULETTE 🎄</h1>
+      <p>Spin the wheel and unwrap your Christmas surprise!</p>
+    </header>
+    <div style="margin-top:14px"><button id="spin" class="big">SPIN</button></div>
+    <div class="toggles">
+      <button id="music" aria-pressed="false">🎵 Music: Off</button>
+      <button id="sound" aria-pressed="true">🔊 Sound: On</button>
+    </div>
+  </div>
+</main>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="prize">
+  <div class="card">
+    <h2>🎁 Merry Christmas! You got 🎁</h2>
+    <div id="prize" aria-live="assertive"></div>
+    <button id="again" class="big">CLOSE</button>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+(function(){
+'use strict';
+var PRIZES=['₱20','₱50','❤️ Love ka ni Ninong!','₱100','₱200','₱20','₱50','❤️ Love ka ni Ninong!','₱100','₱500','₱20','₱50','❤️ Love ka ni Ninong!','₱100','₱200'];
+var COLORS=PRIZES.map(function(p,i){return ['#c4162f','#fff3d1','#0f7a4a'][i%3]});
+var STEP=360/PRIZES.length;
+function $(id){return document.getElementById(id)}
+var wheel=$('wheel'),spinBtn=$('spin'),again=$('again'),win=$('win');
+
+/* Wheel: segment i is centred i*STEP degrees clockwise from the top */
+function pt(deg,r){var a=(deg-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)}
+var svg='<circle r="208" fill="#e8ab2e"/>';
+PRIZES.forEach(function(p,i){
+  var c=i*STEP,ink=COLORS[i]==='#fff3d1'?'#700916':'#fff';
+  svg+='<path d="M0 0L'+pt(c-STEP/2,194)+'A194 194 0 0 1 '+pt(c+STEP/2,194)+'Z" fill="'+COLORS[i]+'" stroke="#e8ab2e" stroke-width="3"/>';
+  svg+='<g transform="rotate('+(c-90)+')" fill="'+ink+'" font-family="system-ui,Roboto,sans-serif" font-weight="900" text-anchor="middle">';
+  svg+=p.indexOf('Love')>-1?'<text x="126" y="-3" font-size="17">❤️ Love ka</text><text x="126" y="17" font-size="17">ni Ninong!</text>'
+      :'<text x="135" y="10" font-size="29">'+p+'</text>';
+  svg+='</g>';
+});
+for(var k=0;k<18;k++){var xy=pt(k*20,201).split(' ');svg+='<circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="4" fill="#fff8e7"/>'}
+svg+='<circle r="38" fill="#e8ab2e" stroke="#fff8e7" stroke-width="4"/><text y="14" font-size="38" text-anchor="middle">🎄</text>';
+wheel.innerHTML=svg;
+
+/* Unbiased secure random integer 0..n-1 */
+function randomInt(n){
+  var buf=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;
+  do{crypto.getRandomValues(buf)}while(buf[0]>=limit);
+  return buf[0]%n;
+}
+
+/* Audio is synthesised, and created only after a tap */
+var ctx=null,soundOn=true,musicOn=false,musicTimer=null,note=0;
+function audio(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!ctx&&AC)ctx=new AC();
+    if(ctx&&ctx.state!=='running'){var r=ctx.resume();if(r)r.catch(function(){})}
+  }catch(e){ctx=null}
+}
+function tone(f,len,vol,type){
+  if(!ctx)return;
+  var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+len);
+}
+/* Jingle Bells chorus (public domain). 0 = rest */
+var E=659,G=784,C=523,D=587,F=698;
+var TUNE=[E,E,E,0,E,E,E,0,E,G,C,D,E,0,0,0,F,F,F,F,F,E,E,E,E,D,D,E,D,0,G,0];
+function setMusic(on){
+  musicOn=on;clearInterval(musicTimer);
+  if(on){audio();musicTimer=setInterval(function(){var f=TUNE[note++%TUNE.length];if(f&&!document.hidden)tone(f,.3,.05,'triangle')},260)}
+  $('music').textContent='🎵 Music: '+(on?'On':'Off');
+  $('music').setAttribute('aria-pressed',on);
+}
+$('music').onclick=function(){setMusic(!musicOn)};
+$('sound').onclick=function(){
+  soundOn=!soundOn;
+  this.textContent=soundOn?'🔊 Sound: On':'🔇 Sound: Off';
+  this.setAttribute('aria-pressed',soundOn);
+};
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&musicOn)audio()});
+
+/* Spin: the winner is chosen first, then the wheel is animated to it */
+var busy=false,angle=0;
+function spin(){
+  if(busy)return;
+  busy=true;spinBtn.disabled=true;spinBtn.textContent='Spinning…';
+  audio();
+  var winner=randomInt(PRIZES.length);
+  var jitter=randomInt(13)-6; /* stays 6 degrees or more from any border */
+  var target=(360-winner*STEP+jitter+360)%360;
+  var from=angle,to=from+360*6+((target-from%360)+360)%360;
+  var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var dur=reduced?1200:5000,start=null,lastTick=Math.floor((from+STEP/2)/STEP);
+  function frame(now){
+    if(start===null)start=now;
+    var t=Math.min(1,(now-start)/dur);
+    angle=from+(to-from)*(1-Math.pow(1-t,4));
+    wheel.style.transform='rotate('+angle+'deg)';
+    var tick=Math.floor((angle+STEP/2)/STEP);
+    if(tick!==lastTick){lastTick=tick;if(soundOn)tone(900,.04,.08,'square')}
+    if(t<1)requestAnimationFrame(frame);else finish(winner);
+  }
+  requestAnimationFrame(frame);
+}
+function finish(winner){
+  angle%=360;wheel.style.transform='rotate('+angle+'deg)';
+  $('prize').textContent=PRIZES[winner];
+  win.setAttribute('data-winner',winner);
+  again.disabled=true;win.classList.add('show');
+  setTimeout(function(){again.disabled=false;again.focus()},700); /* blocks stray double taps */
+  if(soundOn)[523,659,784,1047].forEach(function(f,i){setTimeout(function(){tone(f,.45,.12)},i*130)});
+  confetti();
+}
+spinBtn.onclick=spin;
+again.onclick=function(){
+  win.classList.remove('show');stopConfetti();
+  busy=false;spinBtn.disabled=false;spinBtn.textContent='SPIN';
+  spinBtn.focus();
+};
+
+var cv=$('confetti'),cx=cv.getContext('2d'),raf=0;
+function stopConfetti(){cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height)}
+function confetti(){
+  stopConfetti();
+  var w=cv.width=innerWidth,h=cv.height=innerHeight,bits=[],began=null,prev=null;
+  for(var i=0;i<130;i++)bits.push({x:Math.random()*w,y:-Math.random()*h*.7,v:.15+Math.random()*.25,d:Math.random()*.1-.05,c:['#ffd76a','#ff4d5e','#4fe39a','#fff'][i%4]});
+  function draw(now){
+    if(began===null)began=prev=now;
+    var dt=Math.min(50,now-prev);prev=now;
+    cx.clearRect(0,0,w,h);
+    if(now-began>4000)return;
+    bits.forEach(function(b){b.y+=b.v*dt;b.x+=b.d*dt;cx.fillStyle=b.c;cx.fillRect(b.x,b.y,7,11)});
+    raf=requestAnimationFrame(draw);
+  }
+  raf=requestAnimationFrame(draw);
+}
+
+for(var n=0;n<14;n++)document.querySelector('.lights').appendChild(document.createElement('i'));
+for(var s=0;s<24;s++){
+  var f=document.createElement('span');f.className='flake';f.textContent='❄';f.setAttribute('aria-hidden','true');
+  f.style.cssText='left:'+Math.random()*95+'%;font-size:'+(10+Math.random()*12)+'px;animation-duration:'+(8+Math.random()*9)+'s;animation-delay:-'+Math.random()*16+'s';
+  document.body.appendChild(f);
+}
+})();
+</script>
+</body>
+</html>
